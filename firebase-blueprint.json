@@ -1,0 +1,81 @@
+{
+  "entities": {
+    "Student": {
+      "title": "Student",
+      "description": "Student registration and overall points",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Student unique ID" },
+        "name": { "type": "string", "description": "Student name" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation timestamp" },
+        "totalPoints": { "type": "integer", "description": "Accumulated XP" }
+      },
+      "required": ["id", "name", "createdAt", "totalPoints"]
+    },
+    "QuizAttempt": {
+      "title": "QuizAttempt",
+      "description": "Quiz evaluation result attempt logged by a student",
+      "type": "object",
+      "properties": {
+        "studentId": { "type": "string", "description": "Student unique ID reference" },
+        "studentName": { "type": "string", "description": "Student name for display" },
+        "lessonId": { "type": "string", "description": "Lesson ID (e.g. lesson3 or lesson6)" },
+        "score": { "type": "integer", "description": "Score achieved" },
+        "totalQuestions": { "type": "integer", "description": "Total quiz questions" },
+        "incorrectAnswers": { "type": "array", "description": "List of incorrectly answered questions" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Submission timestamp" }
+      },
+      "required": ["studentId", "studentName", "lessonId", "score", "totalQuestions", "createdAt"]
+    },
+    "IncorrectNote": {
+      "title": "IncorrectNote",
+      "description": "Incorrect note recorded for a student's weak points",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Combination ID (studentId_questionId)" },
+        "studentId": { "type": "string", "description": "Student unique ID" },
+        "lessonId": { "type": "string", "description": "Lesson ID" },
+        "questionId": { "type": "string", "description": "Question ID" },
+        "type": { "type": "string", "description": "Question type: word, phrase, sentence" },
+        "question": { "type": "string", "description": "Question body text" },
+        "options": { "type": "array", "description": "List of answer choices" },
+        "correctAnswer": { "type": "string", "description": "Correct answer string" },
+        "selectedAnswer": { "type": "string", "description": "Incorrectly selected answer string" },
+        "count": { "type": "integer", "description": "Count of times failed" },
+        "resolved": { "type": "boolean", "description": "Has the student successfully resolved this note" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Last failed timestamp" },
+        "resolvedAt": { "type": "string", "format": "date-time", "description": "Resolution timestamp if resolved" }
+      },
+      "required": ["id", "studentId", "lessonId", "questionId", "type", "question", "correctAnswer", "selectedAnswer", "count", "resolved", "createdAt"]
+    },
+    "TeacherFeedback": {
+      "title": "TeacherFeedback",
+      "description": "Teacher's constructive comment / feedback on a student's progress",
+      "type": "object",
+      "properties": {
+        "studentId": { "type": "string", "description": "Student unique ID reference" },
+        "feedbackText": { "type": "string", "description": "Content of the comment" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Feedback timestamp" }
+      },
+      "required": ["studentId", "feedbackText", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/students/{studentId}": {
+      "schema": "Student",
+      "description": "Registered students profiles"
+    },
+    "/quiz_attempts/{attemptId}": {
+      "schema": "QuizAttempt",
+      "description": "Quiz attempts logs"
+    },
+    "/incorrect_notes/{noteId}": {
+      "schema": "IncorrectNote",
+      "description": "Weakness cards for review"
+    },
+    "/teacher_feedback/{feedbackId}": {
+      "schema": "TeacherFeedback",
+      "description": "Feedback and guidance sent by teachers"
+    }
+  }
+}

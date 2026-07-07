@@ -1,0 +1,83 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global safety net - default deny all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Collection: students
+    match /students/{studentId} {
+      allow read: if true;
+      allow create: if isValidStudent(incoming());
+      allow update: if isValidStudent(incoming());
+    }
+
+    // Collection: quiz_attempts
+    match /quiz_attempts/{attemptId} {
+      allow read: if true;
+      allow create: if isValidQuizAttempt(incoming());
+    }
+
+    // Collection: incorrect_notes
+    match /incorrect_notes/{noteId} {
+      allow read: if true;
+      allow create: if isValidIncorrectNote(incoming());
+      allow update: if isValidIncorrectNote(incoming());
+    }
+
+    // Collection: teacher_feedback
+    match /teacher_feedback/{feedbackId} {
+      allow read: if true;
+      allow create: if isValidTeacherFeedback(incoming());
+      allow delete: if true;
+    }
+
+    // Schemas & Types Validation functions
+
+    function isValidStudent(data) {
+      return data.id is string
+        && data.name is string
+        && data.name.size() > 0
+        && data.name.size() <= 64
+        && (data.totalPoints is int || data.totalPoints is float);
+    }
+
+    function isValidQuizAttempt(data) {
+      return data.studentId is string
+        && data.studentName is string
+        && data.lessonId is string
+        && (data.score is int || data.score is float)
+        && (data.totalQuestions is int || data.totalQuestions is float);
+    }
+
+    function isValidIncorrectNote(data) {
+      return data.id is string
+        && data.studentId is string
+        && data.lessonId is string
+        && data.questionId is string
+        && data.type is string
+        && data.question is string
+        && data.correctAnswer is string
+        && data.selectedAnswer is string
+        && (data.count is int || data.count is float)
+        && data.resolved is bool;
+    }
+
+    function isValidTeacherFeedback(data) {
+      return data.studentId is string
+        && data.feedbackText is string
+        && data.feedbackText.size() > 0
+        && data.feedbackText.size() <= 2000;
+    }
+  }
+}
